@@ -11,7 +11,7 @@ def get_user_input():
         course = "COMPUTER SCIENCE AND BUSINESS SYSTEMS"
     state = input("Enter State (e.g., Tamil Nadu): ").strip()
     if not state:
-        state = "Tamil Nadu"
+        state = "Kerala"
     return year, course, state
 
 def fetch_data(year, course, state):
@@ -31,7 +31,7 @@ def fetch_data(year, course, state):
         "User-Agent": "Mozilla/5.0 (compatible; py-scraper/1.0)"
     }
     full_url = requests.Request('GET', base_url, params=params).prepare().url
-    print(f"GET Request: {full_url}")
+    print(f"GET Request: {full_url}\n")
     response = requests.get(base_url, params=params, headers=headers)
     try:
         data = response.json()
@@ -68,7 +68,7 @@ def fetch_course_details(aicteid, course, year):
         "User-Agent": "Mozilla/5.0 (compatible; py-scraper/1.0)"
     }
     full_url = requests.Request('GET', base_url, params=params).prepare().url
-    print(f"GET Request: {full_url}")
+    # print(f"GET Request: {full_url}")
     response = requests.get(base_url, params=params, headers=headers)
     try:
         data = response.json()
@@ -83,6 +83,10 @@ def main():
     data = fetch_data(year, course, state)
     if data:
         processed = process_response(data, year, state, course)
+        from datetime import datetime
+        timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
+        print(f'Initial Institutes Found at "{timestamp}" for YEAR: "{year}", COURSE: "{course}", STATE: "{state}" is {len(processed)}.\n')
+
         # Filter by course existence in course details API
         filtered = []
         for obj in processed:
@@ -94,15 +98,17 @@ def main():
             found = False
             for entry in course_details:
                 if isinstance(entry, list) and len(entry) >= 7:
+                    print(f'Comparing AICTE ID {aicteid}: "{entry[6].strip().lower()}" == "{course.strip().lower()}"')
                     if entry[6].strip().lower() == course.strip().lower():
                         found = True
+                        print()
                         break
             if found:
                 filtered.append(obj)
-        from datetime import datetime
+
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         print(f'Total Institutes Found at "{timestamp}" for YEAR: "{year}", COURSE: "{course}", STATE: "{state}" is {len(filtered)}.')
-        print(json.dumps(filtered, indent=2, ensure_ascii=False))
+        # print(json.dumps(filtered, indent=2, ensure_ascii=False))
     else:
         print("No data retrieved.")
 
