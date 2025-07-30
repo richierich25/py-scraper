@@ -1,5 +1,8 @@
+
 import requests
 import json
+import csv
+from datetime import datetime
 
 def get_user_input():
     """
@@ -10,8 +13,8 @@ def get_user_input():
     """
     year = input("Enter Year (e.g., 2025-2026): ").strip()
     if not year:
-        year = "2024-2025"
-    course = input("Enter Course (e.g., COMPUTER SCIENCE AND BUSINESS SYSTEMS): ").strip()
+        year = "2025-2026"
+    course = input("Enter Course (e.g., COMPUTER SCIENCE AND BUSINESS SYSTEM): ").strip()
     if not course:
         course = "COMPUTER SCIENCE AND BUSINESS SYSTEM"
     state = input("Enter State (e.g., Tamil Nadu): ").strip()
@@ -127,7 +130,6 @@ def main():
     data = fetch_data(year, course, state)
     if data:
         processed = process_response(data, year, state, course)
-        from datetime import datetime
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         print(f'Initial Institutes Found at "{timestamp}" for YEAR: "{year}", COURSE: "{course}", STATE: "{state}" is {len(processed)}.\n')
 
@@ -161,10 +163,9 @@ def main():
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         print(f'Total Institutes Found at "{timestamp}" for YEAR: "{year}", COURSE: "{course}", STATE: "{state}" is {len(filtered)}.')
         # Optionally print the filtered results as JSON
-        print(json.dumps(filtered, indent=2, ensure_ascii=False))
+        # print(json.dumps(filtered, indent=2, ensure_ascii=False))
 
         # Write filtered results to Result.csv
-        import csv
         if filtered:
             keys = list(filtered[0].keys())
             with open("Result.csv", "w", newline='', encoding="utf-8") as csvfile:
