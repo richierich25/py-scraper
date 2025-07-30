@@ -1,8 +1,13 @@
-
 import requests
 import json
 
 def get_user_input():
+    """
+    Prompt the user to enter Year, Course, and State.
+    If the user provides blank input, default values are used.
+    Returns:
+        tuple: (year, course, state)
+    """
     year = input("Enter Year (e.g., 2025-2026): ").strip()
     if not year:
         year = "2025-2026"
@@ -15,6 +20,16 @@ def get_user_input():
     return year, course, state
 
 def fetch_data(year, course, state):
+    """
+    Fetch the list of approved institutes from the AICTE dashboard API
+    based on the provided year, course, and state.
+    Args:
+        year (str): Academic year
+        course (str): Course name
+        state (str): State name
+    Returns:
+        list: JSON response from the API (list of institutes)
+    """
     base_url = "https://facilities.aicte-india.org/dashboard/pages/php/approvedinstituteserver.php"
     params = {
         "method": "fetchdata",
@@ -30,6 +45,7 @@ def fetch_data(year, course, state):
     headers = {
         "User-Agent": "Mozilla/5.0 (compatible; py-scraper/1.0)"
     }
+    # Print the full GET request URL for transparency/debugging
     full_url = requests.Request('GET', base_url, params=params).prepare().url
     print(f"GET Request: {full_url}\n")
     response = requests.get(base_url, params=params, headers=headers)
@@ -42,6 +58,16 @@ def fetch_data(year, course, state):
     return data
 
 def process_response(data, year, state, course):
+    """
+    Process the raw API response to extract only the required fields.
+    Args:
+        data (list): Raw JSON data from the API
+        year (str): Academic year
+        state (str): State name
+        course (str): Course name
+    Returns:
+        list: List of dicts with selected institute details
+    """
     processed = []
     for item in data:
         if not isinstance(item, list) or len(item) < 4:
@@ -57,6 +83,15 @@ def process_response(data, year, state, course):
     return processed
 
 def fetch_course_details(aicteid, course, year):
+    """
+    For a given AICTEID, fetch the list of approved courses for the specified year.
+    Args:
+        aicteid (str): Institute AICTE ID
+        course (str): Course name
+        year (str): Academic year
+    Returns:
+        list: JSON response from the API (list of courses for the institute)
+    """
     base_url = "https://facilities.aicte-india.org/dashboard/pages/php/approvedcourse.php"
     params = {
         "method": "fetchdata",
@@ -67,6 +102,7 @@ def fetch_course_details(aicteid, course, year):
     headers = {
         "User-Agent": "Mozilla/5.0 (compatible; py-scraper/1.0)"
     }
+    # Optionally print the GET request for debugging
     full_url = requests.Request('GET', base_url, params=params).prepare().url
     # print(f"GET Request: {full_url}")
     response = requests.get(base_url, params=params, headers=headers)
@@ -77,8 +113,16 @@ def fetch_course_details(aicteid, course, year):
         return None
     return data
 
-
 def main():
+    """
+    Main workflow:
+    1. Get user input for year, course, and state.
+    2. Fetch the list of institutes for the given parameters.
+    3. Print the initial count of institutes found.
+    4. For each institute, fetch its course details and filter only those
+       that actually offer the requested course.
+    5. Print the final count of filtered institutes.
+    """
     year, course, state = get_user_input()
     data = fetch_data(year, course, state)
     if data:
@@ -98,16 +142,18 @@ def main():
             found = False
             for entry in course_details:
                 if isinstance(entry, list) and len(entry) >= 7:
+                    # Print the values being compared for debugging
                     print(f'Comparing AICTE ID {aicteid}: "{entry[6].strip().lower()}" == "{course.strip().lower()}"')
                     if entry[6].strip().lower() == course.strip().lower():
                         found = True
-                        print()
+                        print()  # Print a blank line for readability
                         break
             if found:
                 filtered.append(obj)
 
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         print(f'Total Institutes Found at "{timestamp}" for YEAR: "{year}", COURSE: "{course}", STATE: "{state}" is {len(filtered)}.')
+        # Optionally print the filtered results as JSON
         # print(json.dumps(filtered, indent=2, ensure_ascii=False))
     else:
         print("No data retrieved.")
