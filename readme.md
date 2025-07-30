@@ -1,10 +1,9 @@
 # py-scraper
 
-This Python script retrieves approved institute data from the AICTE dashboard for a given year, course, and state.
+This Python script retrieves approved institute data from the AICTE dashboard for a given year, course, and state, and saves the filtered results to a CSV file.
 
 ## Prerequisites
 - Python 3.7 or higher
-
 
 ## Installation
 1. Clone or download this repository.
@@ -39,8 +38,23 @@ python scraper.py
    - **Course** (e.g., `COMPUTER SCIENCE AND BUSINESS SYSTEMS`)
    - **State** (e.g., `Tamil Nadu`)
 
-3. The script will print the JSON response from the AICTE dashboard.
+3. The script will:
+   - Print the number of institutes found before and after filtering.
+   - Print debug information about each GET request and course comparison.
+   - Save the final filtered results to a file named `Result.csv` in the project directory.
+
+## Output
+- The output CSV file (`Result.csv`) will contain the following columns for each matching institute:
+  - AICTEID
+  - Institute Name
+  - District
+  - Year
+  - State
+  - Course
+  - Intake
+  - Enrollment
 
 ## Notes
-- The script uses a POST request to the AICTE data endpoint. If the endpoint or parameters change, update them in `scraper.py`.
+- The script uses GET requests to the AICTE data endpoints. If the endpoint or parameters change, update them in `scraper.py`.
 - If you encounter issues with the response, check your internet connection or try again later.
+- The `Result.csv` file is ignored by git (see `.gitignore`) and will not be committed to the repository.
