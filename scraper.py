@@ -10,10 +10,10 @@ def get_user_input():
     """
     year = input("Enter Year (e.g., 2025-2026): ").strip()
     if not year:
-        year = "2025-2026"
+        year = "2024-2025"
     course = input("Enter Course (e.g., COMPUTER SCIENCE AND BUSINESS SYSTEMS): ").strip()
     if not course:
-        course = "COMPUTER SCIENCE AND BUSINESS SYSTEMS"
+        course = "COMPUTER SCIENCE AND BUSINESS SYSTEM"
     state = input("Enter State (e.g., Tamil Nadu): ").strip()
     if not state:
         state = "Kerala"
@@ -131,30 +131,49 @@ def main():
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         print(f'Initial Institutes Found at "{timestamp}" for YEAR: "{year}", COURSE: "{course}", STATE: "{state}" is {len(processed)}.\n')
 
-        # Filter by course existence in course details API
+        # Filter by course existence in course details API and extract Intake/Enrollment
         filtered = []
         for obj in processed:
             aicteid = obj["AICTEID"]
             course_details = fetch_course_details(aicteid, course, year)
             if not course_details or not isinstance(course_details, list):
                 continue
-            # Check if any entry in course_details has the course name matching (case-insensitive, strip spaces)
-            found = False
+            # Find the first entry where the course name contains the requested course (case-insensitive)
+            matched_entry = None
             for entry in course_details:
-                if isinstance(entry, list) and len(entry) >= 7:
-                    # Print the values being compared for debugging
-                    print(f'Comparing AICTE ID {aicteid}: "{entry[6].strip().lower()}" == "{course.strip().lower()}"')
-                    if entry[6].strip().lower() == course.strip().lower():
-                        found = True
-                        print()  # Print a blank line for readability
+                if isinstance(entry, list) and len(entry) >= 12:
+                    if course.strip().lower() in entry[6].strip().lower():
+                        matched_entry = entry
                         break
-            if found:
-                filtered.append(obj)
+            if matched_entry:
+                # Add Intake and Enrollment to the object
+                obj_with_intake = obj.copy()
+                try:
+                    obj_with_intake["Intake"] = int(matched_entry[10]) if matched_entry[10] else 0
+                except Exception:
+                    obj_with_intake["Intake"] = 0
+                try:
+                    obj_with_intake["Enrollment"] = int(matched_entry[11]) if matched_entry[11] else 0
+                except Exception:
+                    obj_with_intake["Enrollment"] = 0
+                filtered.append(obj_with_intake)
 
         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
         print(f'Total Institutes Found at "{timestamp}" for YEAR: "{year}", COURSE: "{course}", STATE: "{state}" is {len(filtered)}.')
         # Optionally print the filtered results as JSON
-        # print(json.dumps(filtered, indent=2, ensure_ascii=False))
+        print(json.dumps(filtered, indent=2, ensure_ascii=False))
+
+        # Write filtered results to Result.csv
+        import csv
+        if filtered:
+            keys = list(filtered[0].keys())
+            with open("Result.csv", "w", newline='', encoding="utf-8") as csvfile:
+                writer = csv.DictWriter(csvfile, fieldnames=keys)
+                writer.writeheader()
+                writer.writerows(filtered)
+            print(f"\nCSV file 'Result.csv' has been created with {len(filtered)} records.")
+        else:
+            print("\nNo data to write to CSV.")
     else:
         print("No data retrieved.")
 
